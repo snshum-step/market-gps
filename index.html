@@ -19,7 +19,6 @@
       border-color: #14b8a6 !important;
       background-color: rgba(20, 184, 166, 0.08) !important;
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
@@ -37,10 +36,10 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold text-white tracking-wide">衝浪彈床 Market GPS</h1>
-            <span class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-500/30">1D + 4H TACTICAL</span>
+            <h1 class="text-base sm:text-lg font-bold text-white tracking-wide">衝浪彈床 Market GPS 戰術分析站</h1>
+            <span class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-500/30">WEB APP v2.1</span>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block">專業交易員形勢評估 · 倉位部署 · 對沖與恐慌撈底時機引擎</p>
+          <p class="text-xs text-slate-400 hidden sm:block">1D + 4H 雙週期系統 · 港式專業交易簡報引擎</p>
         </div>
       </div>
 
@@ -77,7 +76,7 @@
             <span class="w-2 h-2 rounded-full bg-teal-400"></span>
             圖表截圖輸入區
           </span>
-          <span class="text-xs text-slate-400">支援拖放 / 點擊 / <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">Ctrl+V</kbd></span>
+          <span class="text-xs text-slate-400">拖放 / 點擊 / <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">Ctrl+V</kbd></span>
         </div>
 
         <!-- Drop Area -->
@@ -109,16 +108,16 @@
 
         <!-- Optional Position Context -->
         <div class="mt-3.5">
-          <label class="block text-xs text-slate-400 mb-1">持倉背景補充（選填，令部署建議更貼合實戰）</label>
-          <input type="text" id="contextInput" placeholder="例如：持有正股想做 Covered Call / 尋位恐慌分批撈底..." class="w-full text-xs bg-slate-950 border border-slate-700 focus:border-teal-500 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 outline-none transition" />
+          <label class="block text-xs text-slate-400 mb-1">補充備註 / 持倉背景（選填）</label>
+          <input type="text" id="contextInput" placeholder="例如：持有正股 60% / 準備做 Covered Call / 想尋位恐慌撈底..." class="w-full text-xs bg-slate-950 border border-slate-700 focus:border-teal-500 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 outline-none transition" />
         </div>
 
         <!-- Action Buttons -->
         <div class="mt-4 flex items-center gap-2.5">
           <button id="analyzeBtn" onclick="runAnalysis()" class="flex-1 bg-teal-600 hover:bg-teal-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-sm py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2 shadow cursor-pointer">
-            <span>⚡ 開始戰術分析</span>
+            <span>⚡ 立即執行 GPS 戰術分析</span>
           </button>
-          <button onclick="clearAll()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium py-2.5 px-3.5 rounded-lg border border-slate-700 transition cursor-pointer">
+          <button onclick="clearAll()" title="清除圖片" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium py-2.5 px-3.5 rounded-lg border border-slate-700 transition cursor-pointer">
             清除
           </button>
         </div>
@@ -126,43 +125,21 @@
         <div class="mt-3 flex items-center justify-between">
           <label class="inline-flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none">
             <input type="checkbox" id="autoRunCheck" checked class="rounded bg-slate-800 border-slate-600 text-teal-500 focus:ring-0" />
-            <span>拖放 / 貼上截圖後自動執行分析</span>
+            <span>載入截圖後自動分析</span>
           </label>
-        </div>
-      </div>
-
-      <!-- GPS Quick Rules Reference -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 sm:p-5">
-        <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-          <span class="text-teal-400">🧭</span> GPS 判讀準則（香港金融標準術語）
-        </h2>
-        <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <div class="bg-slate-950/70 border border-slate-800/90 rounded-lg p-2.5">
-            <div class="font-bold text-teal-400 mb-0.5">10/20 EMA 絲帶</div>
-            <div class="text-slate-400 text-[11px]">青綠＝買盤主導；紫色＝沽盤主導</div>
-          </div>
-          <div class="bg-slate-950/70 border border-slate-800/90 rounded-lg p-2.5">
-            <div class="font-bold text-sky-400 mb-0.5">藍色虛線 (50 SMA)</div>
-            <div class="text-slate-400 text-[11px]">1D 結構性分界線（強弱分水嶺）</div>
-          </div>
-          <div class="bg-slate-950/70 border border-slate-800/90 rounded-lg p-2.5">
-            <div class="font-bold text-rose-400 mb-0.5">三色長線 (150/200/250)</div>
-            <div class="text-slate-400 text-[11px]">宏觀支持／阻力區（上方支持／下方阻力）</div>
-          </div>
-          <div class="bg-slate-950/70 border border-slate-800/90 rounded-lg p-2.5">
-            <div class="font-bold text-amber-400 mb-0.5">24小時圖 4H 面板</div>
-            <div class="text-slate-400 text-[11px]">自動比對隔夜／盤前現價與 1D 收市價</div>
-          </div>
+          <span id="activeModelTag" class="text-[11px] font-mono-num text-slate-500"></span>
         </div>
       </div>
 
       <!-- Recent History -->
-      <div id="historySection" class="hidden bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
         <div class="flex items-center justify-between mb-2.5">
-          <h3 class="text-xs font-bold text-slate-300">最近分析紀錄（本機儲存）</h3>
-          <button onclick="clearHistory()" class="text-[11px] text-slate-500 hover:text-rose-400">清空</button>
+          <h3 class="text-xs font-bold text-slate-300">近期戰術簡報紀錄（本機儲存）</h3>
+          <button onclick="clearHistory()" class="text-[11px] text-slate-500 hover:text-rose-400 cursor-pointer">清空</button>
         </div>
-        <div id="historyList" class="space-y-2 max-h-40 overflow-y-auto"></div>
+        <div id="historyList" class="space-y-2 max-h-44 overflow-y-auto">
+          <p class="text-xs text-slate-500 text-center py-2">尚無歷史分析紀錄，完成分析後將自動保存最近 5 筆簡報。</p>
+        </div>
       </div>
 
     </div>
@@ -177,10 +154,14 @@
             <span class="w-1.5 h-5 rounded-full bg-teal-400"></span>
             <h2 class="text-base font-bold text-white">戰術形勢簡報 (Tactical Brief)</h2>
           </div>
-          <button id="copyBtn" onclick="copyReport()" disabled class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700 transition cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-            <span id="copyBtnText">一鍵複製報告</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <button id="copyBtn" onclick="copyReport()" disabled class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700 transition cursor-pointer">
+              <span id="copyBtnText">一鍵複製簡報</span>
+            </button>
+            <button id="exportMdBtn" onclick="exportMarkdown()" disabled class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700 transition cursor-pointer">
+              匯出 Markdown
+            </button>
+          </div>
         </div>
 
         <!-- Output Body -->
@@ -209,18 +190,21 @@
             <div class="w-12 h-12 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-400 flex items-center justify-center mx-auto mb-3 text-xl">
               ▲
             </div>
-            <h3 class="text-sm font-bold text-rose-400 mb-2">分析過程發生錯誤</h3>
+            <h3 class="text-sm font-bold text-rose-400 mb-2">分析未能完成</h3>
             <div id="errorDetail" class="text-xs font-mono-num bg-slate-950 border border-rose-500/30 rounded-lg p-3.5 text-slate-300 text-left break-all mb-4"></div>
             <div id="errorHint" class="text-xs text-amber-300/90 mb-4"></div>
-            <button onclick="runAnalysis()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white border border-slate-700 cursor-pointer">
-              重新嘗試分析
-            </button>
+            <div class="flex items-center justify-center gap-2.5">
+              <button onclick="runAnalysis()" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-bold text-white cursor-pointer">
+                重新嘗試分析
+              </button>
+              <button onclick="openApiModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white border border-slate-700 cursor-pointer">
+                檢查 API Key 設定
+              </button>
+            </div>
           </div>
 
           <!-- Result Cards -->
-          <div id="resultState" class="hidden space-y-4">
-            <!-- Rendered tactical cards go here -->
-          </div>
+          <div id="resultState" class="hidden space-y-4"></div>
 
         </div>
       </div>
@@ -239,7 +223,7 @@
       </div>
 
       <p class="text-xs text-slate-300 leading-relaxed mb-3">
-        請貼上你在 <a href="https://aistudio.google.com/apikey" target="_blank" class="text-teal-400 underline hover:text-teal-300">Google AI Studio</a> 免費申請的 API Key。金鑰只會安全儲存在你目前瀏覽器的本機空間（localStorage），絕不會上傳至任何伺服器。
+        請貼上你在 <a href="https://aistudio.google.com/apikey" target="_blank" class="text-teal-400 underline hover:text-teal-300">Google AI Studio</a> 免費申請的 API Key。金鑰只會保存在你目前瀏覽器的本機空間（localStorage）。
       </p>
 
       <div class="mb-3">
@@ -247,19 +231,22 @@
         <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full text-xs font-mono-num bg-slate-950 border border-slate-700 focus:border-teal-500 rounded-lg px-3.5 py-2.5 text-white outline-none" />
       </div>
 
-      <div class="mb-4">
+      <div class="mb-3">
         <label class="block text-xs font-medium text-slate-400 mb-1.5">分析模型選擇</label>
-        <select id="modelSelect" class="w-full text-xs bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 outline-none">
-          <option value="gemini-2.5-flash">gemini-2.5-flash（預設 · 速度快且免費額度高）</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro（深度推理 · 複雜圖表推薦）</option>
+        <select id="modelSelect" onchange="toggleCustomModelInput()" class="w-full text-xs bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 outline-none">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（最新預設 · 新用戶適用）</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash（標準多模態）</option>
+          <option value="gemini-3.5-pro">gemini-3.5-pro（深度推理）</option>
+          <option value="custom">自訂模型名稱...</option>
         </select>
       </div>
 
-      <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 mb-5 text-[11px] text-amber-200/90 leading-relaxed">
-        <strong>香港用戶提示：</strong>使用時請確保開啟 VPN 並連線至台灣、日本、新加坡或美國等支援地區，否則 Google API 會回傳 403 地區限制錯誤。
+      <div id="customModelWrap" class="hidden mb-4">
+        <label class="block text-xs font-medium text-slate-400 mb-1">輸入自訂模型 ID</label>
+        <input type="text" id="customModelInput" placeholder="例如：gemini-3.5-flash-lite" class="w-full text-xs font-mono-num bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none" />
       </div>
 
-      <div class="flex items-center justify-end gap-2.5">
+      <div class="flex items-center justify-end gap-2.5 mt-4">
         <button onclick="closeApiModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer">取消</button>
         <button onclick="saveApiKey()" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-bold text-white cursor-pointer">儲存設定</button>
       </div>
@@ -267,6 +254,9 @@
   </div>
 
   <script>
+    const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+    const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
+
     const SYSTEM_PROMPT = `You are briefing an experienced trader who uses the "衝浪彈床 Market GPS" (1D + 4H 24-hour chart) for situational awareness, position management, hedges, and contrarian panic-buy timing—NOT a beginner who needs indicators explained.
 24-hour / extended-hours data on the 4H pane is INTENTIONAL. NEVER nag about switching to RTH. Simply note the 4H live/overnight/pre-market price vs. 1D close if they differ.
 
@@ -276,4 +266,398 @@ VISUAL & HUD DECODER:
 - 3 Rose/Burgundy Lines (150/200/250 SMA, 1D only): Macro Zone (Support from above; Overhead Resistance from below).
 - 5-Cell HUD: [Ticker·TF·GPS] | [State Badge] | [Macro Level & %] | [1D 50 SMA & %] | [1D 200 SMA Slope: 向上 ✓ or 橫/跌 ✕]
 - 1D Badges: 走勢向好 UPTREND | 高位回吐 PULLBACK | 考驗支持 SUPPORT | 失守50線 CAUTION | 反彈受阻 REJECT | 跌穿長線 BREAKDOWN
-- 4H Badges: 4H 走勢向好 | 4H 短
+- 4H Badges: 4H 走勢向好 | 4H 短線回吐 | 4H 弱勢反彈 | 4H 反彈受阻 | 4H 走勢偏淡
+
+LANGUAGE & TERMINOLOGY (MANDATORY):
+- ALWAYS respond in Traditional Chinese (繁體中文) using Hong Kong financial industry standard terminology.
+- Use HK terms: 走勢向好、偏淡、支持、阻力、失守、跌穿、回吐、反彈受阻、部署、減倉、對沖、觀望、分界線.
+- STRICTLY AVOID Mainland/Taiwan terms: 多頭、空頭、支撐、跌破、破位、回調、均線糾結.
+
+REQUIRED OUTPUT FORMAT (STRICT, CONCISE, ZERO FLUFF):
+Output ONLY this 4-part brief using these exact headers:
+(1) 格局判斷：1 行總結 1D 與 4H HUD 狀態及 200 線方向（如有隔夜／盤前價一併註明）。
+(2) 部署策略：2-3 點精簡建議（現時應做與不應做：核心倉位、反彈減倉／對沖位、恐慌撈底態度）。
+(3) 關鍵觸發位：直接引用 HUD 精確價位及距離（%），列明短線（4H）及中線（1D 50 線分界）扭轉格局的條件。
+(4) 失效／風險位：1 行點出哪個價位會打破現時判斷。
+
+Quote exact prices from the HUD—never guess by eye. Do NOT narrate ribbon colors, line styles, or basic definitions unless directly tied to a trigger.`;
+
+    let currentImageBase64 = null;
+    let currentImageMime = 'image/png';
+    let lastRawReport = '';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedModel = localStorage.getItem('gemini_gps_model');
+      if (!savedModel || savedModel === 'gemini-2.5-flash') {
+        localStorage.setItem('gemini_gps_model', DEFAULT_MODEL);
+      }
+      updateApiStatusUI();
+      renderHistory();
+    });
+
+    function getActiveModel() {
+      return localStorage.getItem('gemini_gps_model') || DEFAULT_MODEL;
+    }
+
+    function updateApiStatusUI() {
+      const key = localStorage.getItem('gemini_gps_api_key');
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      const modelTag = document.getElementById('activeModelTag');
+      modelTag.textContent = `模型: ${getActiveModel()}`;
+
+      if (key && key.trim().length > 10) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = '系統就緒';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        text.textContent = '請先設定 API Key';
+      }
+    }
+
+    function toggleCustomModelInput() {
+      const sel = document.getElementById('modelSelect').value;
+      const wrap = document.getElementById('customModelWrap');
+      if (sel === 'custom') {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = localStorage.getItem('gemini_gps_api_key') || '';
+      const current = getActiveModel();
+      const selectEl = document.getElementById('modelSelect');
+      const options = Array.from(selectEl.options).map(o => o.value);
+      if (options.includes(current)) {
+        selectEl.value = current;
+        document.getElementById('customModelWrap').classList.add('hidden');
+      } else {
+        selectEl.value = 'custom';
+        document.getElementById('customModelWrap').classList.remove('hidden');
+        document.getElementById('customModelInput').value = current;
+      }
+      document.getElementById('apiModal').classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      const sel = document.getElementById('modelSelect').value;
+      const model = sel === 'custom'
+        ? (document.getElementById('customModelInput').value.trim() || DEFAULT_MODEL)
+        : sel;
+
+      if (!val) {
+        alert('請輸入有效的 Gemini API Key');
+        return;
+      }
+      localStorage.setItem('gemini_gps_api_key', val);
+      localStorage.setItem('gemini_gps_model', model);
+      updateApiStatusUI();
+      closeApiModal();
+    }
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropZone.addEventListener(evt, e => {
+        e.preventDefault();
+        dropZone.classList.add('drop-active');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evt => {
+      dropZone.addEventListener(evt, e => {
+        e.preventDefault();
+        dropZone.classList.remove('drop-active');
+      });
+    });
+
+    dropZone.addEventListener('drop', e => {
+      const files = e.dataTransfer.files;
+      if (files && files[0]) handleImageFile(files[0]);
+    });
+
+    fileInput.addEventListener('change', e => {
+      if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+    });
+
+    window.addEventListener('paste', e => {
+      const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+      for (let item of items) {
+        if (item.type.indexOf('image') === 0) {
+          handleImageFile(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    function handleImageFile(file) {
+      if (!file.type.startsWith('image/')) {
+        alert('請上傳圖片檔案（PNG / JPG / WEBP）');
+        return;
+      }
+      currentImageMime = file.type;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const dataUrl = ev.target.result;
+        currentImageBase64 = dataUrl.split(',')[1];
+        document.getElementById('previewImg').src = dataUrl;
+        document.getElementById('fileInfo').textContent = `${file.name || '剪貼簿截圖'} · ${(file.size / 1024).toFixed(0)} KB`;
+        document.getElementById('emptyPrompt').classList.add('hidden');
+        document.getElementById('previewContainer').classList.remove('hidden');
+
+        if (document.getElementById('autoRunCheck').checked) {
+          runAnalysis();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAll() {
+      currentImageBase64 = null;
+      fileInput.value = '';
+      document.getElementById('previewImg').src = '';
+      document.getElementById('previewContainer').classList.add('hidden');
+      document.getElementById('emptyPrompt').classList.remove('hidden');
+      showPanel('idleState');
+      document.getElementById('copyBtn').disabled = true;
+      document.getElementById('exportMdBtn').disabled = true;
+    }
+
+    function showPanel(panelId) {
+      ['idleState', 'loadingState', 'errorState', 'resultState'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(panelId).classList.remove('hidden');
+    }
+
+    async function callGeminiModel(apiKey, modelName, promptText) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const payload = {
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{
+          parts: [
+            { text: promptText },
+            { inlineData: { mimeType: currentImageMime, data: currentImageBase64 } }
+          ]
+        }],
+        generationConfig: { temperature: 0.2 }
+      };
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = data?.error?.message || JSON.stringify(data);
+        const err = new Error(msg);
+        err.status = res.status;
+        throw err;
+      }
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    }
+
+    async function runAnalysis() {
+      const apiKey = localStorage.getItem('gemini_gps_api_key');
+      if (!apiKey || apiKey.trim().length < 10) {
+        openApiModal();
+        return;
+      }
+      if (!currentImageBase64) {
+        alert('請先拖放、選擇或貼上 TradingView 截圖！');
+        return;
+      }
+
+      const primaryModel = getActiveModel();
+      const userContext = document.getElementById('contextInput').value.trim();
+      const promptText = userContext
+        ? `請根據這張「衝浪彈床 Market GPS」截圖進行戰術分析。交易員補充背景：${userContext}`
+        : `請根據這張「衝浪彈床 Market GPS」截圖進行戰術分析。`;
+
+      showPanel('loadingState');
+      document.getElementById('analyzeBtn').disabled = true;
+
+      const modelsToTry = [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
+      let lastError = null;
+
+      try {
+        let replyText = null;
+        for (const m of modelsToTry) {
+          try {
+            replyText = await callGeminiModel(apiKey, m, promptText);
+            if (replyText) {
+              if (m !== primaryModel) {
+                localStorage.setItem('gemini_gps_model', m);
+                updateApiStatusUI();
+              }
+              break;
+            }
+          } catch (e) {
+            lastError = e;
+            if (e.status === 404 || (e.message && e.message.includes('no longer available'))) {
+              continue;
+            }
+            throw e;
+          }
+        }
+
+        if (!replyText) {
+          throw lastError || new Error('所有可用模型均未能回傳結果。');
+        }
+
+        lastRawReport = replyText.trim();
+        renderBriefCards(lastRawReport);
+        saveToHistory(lastRawReport);
+        document.getElementById('copyBtn').disabled = false;
+        document.getElementById('exportMdBtn').disabled = false;
+        showPanel('resultState');
+
+      } catch (err) {
+        document.getElementById('errorDetail').textContent = err.message;
+        const hintEl = document.getElementById('errorHint');
+        if (err.status === 403 || (err.message && err.message.includes('PERMISSION_DENIED'))) {
+          hintEl.textContent = '💡 提示：出現 403 通常代表未開啟 VPN 或連線至不支援地區（如香港 IP），請切換 VPN 至台灣／日本／新加坡後重試。';
+        } else if (err.status === 400 || (err.message && err.message.includes('API key not valid'))) {
+          hintEl.textContent = '💡 提示：API Key 格式無效或包含多餘空格，請點擊「檢查 API Key 設定」重新貼上。';
+        } else {
+          hintEl.textContent = '';
+        }
+        showPanel('errorState');
+      } finally {
+        document.getElementById('analyzeBtn').disabled = false;
+      }
+    }
+
+    function highlightPrices(text) {
+      let safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-bold">$1</strong>');
+      safe = safe.replace(/(\$[0-9,.]+|\([+-]?[0-9.]+%\))/g, '<span class="font-mono-num text-teal-300 font-semibold">$1</span>');
+      return safe;
+    }
+
+    function renderBriefCards(rawText) {
+      const container = document.getElementById('resultState');
+      container.innerHTML = '';
+
+      const sections = [
+        { title: '格局判斷', border: 'border-sky-500/40', badge: 'bg-sky-500/15 text-sky-300', icon: '📊' },
+        { title: '部署策略', border: 'border-teal-500/40', badge: 'bg-teal-500/15 text-teal-300', icon: '🎯' },
+        { title: '關鍵觸發位', border: 'border-amber-500/40', badge: 'bg-amber-500/15 text-amber-300', icon: '⚡' },
+        { title: '失效／風險位', border: 'border-rose-500/40', badge: 'bg-rose-500/15 text-rose-300', icon: '🛡️' }
+      ];
+
+      const parts = rawText.split(/(?=\([1-4]\))/g).map(s => s.trim()).filter(Boolean);
+
+      if (parts.length >= 2) {
+        parts.forEach((part, idx) => {
+          const meta = sections[idx] || { title: '分析補充', border: 'border-slate-700', badge: 'bg-slate-800 text-slate-300', icon: '📌' };
+          let body = part.replace(/^\([1-4]\)\s*[^：:\n]+[：:]?\s*/, '');
+          const lines = body.split('\n').map(l => l.trim()).filter(Boolean);
+
+          const htmlLines = lines.map(line => {
+            if (line.startsWith('*') || line.startsWith('-')) {
+              const clean = line.replace(/^[\*\-]\s*/, '');
+              return `<li class="ml-4 list-disc text-slate-200 leading-relaxed">${highlightPrices(clean)}</li>`;
+            }
+            return `<p class="text-slate-200 leading-relaxed">${highlightPrices(line)}</p>`;
+          }).join('');
+
+          const card = document.createElement('div');
+          card.className = `bg-slate-950/80 border ${meta.border} rounded-xl p-4`;
+          card.innerHTML = `
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded ${meta.badge}">${meta.icon} ${meta.title}</span>
+            </div>
+            <div class="text-xs sm:text-sm space-y-1.5">${htmlLines}</div>
+          `;
+          container.appendChild(card);
+        });
+      } else {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-950/80 border border-slate-700 rounded-xl p-4 text-xs sm:text-sm space-y-2 leading-relaxed';
+        card.innerHTML = rawText.split('\n').map(l => `<p>${highlightPrices(l)}</p>`).join('');
+        container.appendChild(card);
+      }
+    }
+
+    function copyReport() {
+      if (!lastRawReport) return;
+      navigator.clipboard.writeText(lastRawReport).then(() => {
+        const btnText = document.getElementById('copyBtnText');
+        btnText.textContent = '已複製 ✓';
+        setTimeout(() => { btnText.textContent = '一鍵複製簡報'; }, 2000);
+      });
+    }
+
+    function exportMarkdown() {
+      if (!lastRawReport) return;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const mdContent = `# 衝浪彈床 Market GPS 戰術簡報 (${dateStr})\n\n${lastRawReport}\n`;
+      const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Market_GPS_Brief_${dateStr}.md`;
+      a.click();
+    }
+
+    function saveToHistory(report) {
+      const history = JSON.parse(localStorage.getItem('gemini_gps_history') || '[]');
+      const firstLine = report.split('\n')[0].replace(/^\(1\)\s*格局判斷[：:]?\s*/, '').slice(0, 48);
+      const timeStr = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
+      history.unshift({ time: timeStr, summary: firstLine, full: report });
+      localStorage.setItem('gemini_gps_history', JSON.stringify(history.slice(0, 5)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const history = JSON.parse(localStorage.getItem('gemini_gps_history') || '[]');
+      const list = document.getElementById('historyList');
+      if (!history.length) {
+        list.innerHTML = '<p class="text-xs text-slate-500 text-center py-2">尚無歷史分析紀錄，完成分析後將自動保存最近 5 筆簡報。</p>';
+        return;
+      }
+      list.innerHTML = history.map((item, i) => `
+        <div onclick="loadHistoryItem(${i})" class="p-2 rounded-lg bg-slate-950/80 hover:bg-slate-800 border border-slate-800 cursor-pointer transition flex items-center justify-between gap-2">
+          <span class="text-xs text-slate-300 truncate">${item.summary}...</span>
+          <span class="text-[11px] font-mono-num text-slate-500 shrink-0">${item.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function loadHistoryItem(idx) {
+      const history = JSON.parse(localStorage.getItem('gemini_gps_history') || '[]');
+      if (history[idx]) {
+        lastRawReport = history[idx].full;
+        renderBriefCards(lastRawReport);
+        document.getElementById('copyBtn').disabled = false;
+        document.getElementById('exportMdBtn').disabled = false;
+        showPanel('resultState');
+      }
+    }
+
+    function clearHistory() {
+      localStorage.removeItem('gemini_gps_history');
+      renderHistory();
+    }
+
+    function downloadSelf() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+    }
+  </script>
+</body>
+</html>
