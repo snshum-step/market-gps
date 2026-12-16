@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>衝浪彈床 Market GPS 戰術分析器</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        terminal: {
+                            bg: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155',
+                            teal: '#00897B',
+                            tealLight: '#26A69A',
+                            purple: '#7E57C2',
+                            crimson: '#D32F2F',
+                            amber: '#E65100',
+                            pink: '#AD1457'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-terminal-bg text-slate-100 min-h-screen font-sans antialiased selection:bg-terminal-teal selection:text-white flex flex-col">
+
+    <!-- Top Navigation / Header -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-terminal-teal to-emerald-700 flex items-center justify-center shadow-lg shadow-teal-900/40">
+                    <i class="fa-solid fa-wave-square text-white text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        衝浪彈床 Market GPS
+                        <span class="text-xs font-mono font-medium px-2 py-0.5 rounded bg-slate-800 text-teal-400 border border-teal-500/30">1D + 4H TACTICAL</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">專業交易員形勢評估 · 倉位部署 · 對沖與恐慌撈底時機引擎</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span id="statusIndicator" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    系統就緒
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- Toast Notification Box (Replaces alert()) -->
+        <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none">
+            <div id="toastContent" class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium bg-slate-800 border-slate-700 text-white">
+                <i id="toastIcon" class="fa-solid fa-circle-info text-teal-400"></i>
+                <span id="toastMessage">訊息提示</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Column: Dropzone & Image Preview (5 cols on lg) -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-camera text-teal-400"></i>
+                            圖表截圖輸入區
+                        </h2>
+                        <span class="text-xs text-slate-400 font-mono">支援拖放 / 點擊 / Ctrl+V</span>
+                    </div>
+
+                    <!-- Dropzone Area -->
+                    <div id="dropZone" tabindex="0" class="relative group cursor-pointer rounded-xl border-2 border-dashed border-slate-700 hover:border-terminal-teal focus:border-terminal-teal focus:outline-none bg-slate-950/60 transition-all duration-200 min-h-[260px] sm:min-h-[300px] flex flex-col items-center justify-center p-4 text-center overflow-hidden">
+                        <input type="file" id="fileInput" accept="image/*" class="hidden">
+                        
+                        <!-- Empty State Prompt -->
+                        <div id="emptyPrompt" class="flex flex-col items-center justify-center space-y-3 pointer-events-none transition-opacity duration-200">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-800 group-hover:border-teal-500/40 group-hover:bg-teal-950/20 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 group-hover:text-teal-400 transition-colors"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-sm font-semibold text-slate-200">將 TradingView 截圖拖放至此</p>
+                                <p class="text-xs text-slate-400">或點擊選擇檔案，亦可按 <kbd class="px-1.5 py-0.5 text-[11px] font-mono bg-slate-800 border border-slate-700 rounded text-slate-300">Ctrl+V</kbd> 直接貼上</p>
+                            </div>
+                            <div class="pt-2 flex flex-wrap justify-center gap-1.5">
+                                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">需包含 1D 及 4H 面板</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">HUD 數據清晰可見</span>
+                            </div>
+                        </div>
+
+                        <!-- Image Preview State -->
+                        <div id="previewContainer" class="hidden w-full h-full flex flex-col items-center">
+                            <div class="relative w-full rounded-lg overflow-hidden border border-slate-700 bg-black shadow-inner">
+                                <img id="previewImage" src="" alt="Chart Preview" class="w-full h-auto max-h-[340px] object-contain mx-auto">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Controls -->
+                    <div class="mt-4 flex flex-wrap items-center gap-2.5">
+                        <button id="analyzeBtn" disabled class="flex-1 py-2.5 px-4 rounded-xl font-semibold text-sm bg-terminal-teal hover:bg-teal-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white shadow-lg shadow-teal-950/50 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>開始戰術分析</span>
+                        </button>
+                        <button id="clearBtn" class="hidden py-2.5 px-3.5 rounded-xl font-medium text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors flex items-center justify-center gap-1.5" title="清除並重新上傳">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>清除</span>
+                        </button>
+                    </div>
+
+                    <!-- Auto-analyze Toggle -->
+                    <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                        <label for="autoAnalyzeToggle" class="flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="autoAnalyzeToggle" checked class="rounded bg-slate-800 border-slate-600 text-terminal-teal focus:ring-0 focus:ring-offset-0">
+                            <span>拖放 / 貼上截圖後自動執行分析</span>
+                        </label>
+                        <span id="imageMeta" class="font-mono text-[11px] text-slate-500"></span>
+                    </div>
+                </div>
+
+                <!-- Quick HUD Legend Card -->
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-4 text-xs text-slate-400 space-y-2.5">
+                    <div class="font-semibold text-slate-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-compass text-teal-400"></i>
+                        GPS 判讀準則（香港金融標準術語）
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                        <div class="bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
+                            <span class="text-teal-400 font-semibold block mb-0.5">10/20 EMA 絲帶</span>
+                            青綠＝買盤主導；紫色＝沽盤主導
+                        </div>
+                        <div class="bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
+                            <span class="text-blue-400 font-semibold block mb-0.5">藍色虛線 (50 SMA)</span>
+                            1D 結構性分界線（強弱分水嶺）
+                        </div>
+                        <div class="bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
+                            <span class="text-rose-400 font-semibold block mb-0.5">三色長線 (150/200/250)</span>
+                            宏觀支持／阻力區（上方支持／下方阻力）
+                        </div>
+                        <div class="bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
+                            <span class="text-amber-400 font-semibold block mb-0.5">24小時圖 4H 面板</span>
+                            自動比對隔夜／盤前現價與 1D 收市價
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Tactical Brief Output (7 cols on lg) -->
+            <div class="lg:col-span-7 flex flex-col">
+                <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl min-h-[460px] flex flex-col">
+                    
+                    <!-- Output Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-2.5 h-6 rounded-full bg-terminal-teal"></div>
+                            <h2 class="text-base font-bold text-white">戰術形勢簡報 (Tactical Brief)</h2>
+                        </div>
+                        <button id="copyBtn" disabled class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700 transition-all flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>一鍵複製報告</span>
+                        </button>
+                    </div>
+
+                    <!-- Placeholder State -->
+                    <div id="placeholderState" class="flex-1 flex flex-col items-center justify-center text-center py-12 px-4">
+                        <div class="w-16 h-16 rounded-full bg-slate-800/60 border border-slate-700/60 flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-crosshairs text-2xl text-slate-500"></i>
+                        </div>
+                        <h3 class="text-sm font-semibold text-slate-300 mb-1">等待圖表數據輸入</h3>
+                        <p class="text-xs text-slate-500 max-w-sm leading-relaxed">
+                            上傳包含「衝浪彈床 1D」及「4H」HUD 數據欄的截圖後，系統將精準讀取 HUD 價位與百分比，即時生成四段式實戰部署報告。
+                        </p>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="loadingState" class="hidden flex-1 flex-col items-center justify-center text-center py-16 px-4">
+                        <div class="relative w-14 h-14 mb-4">
+                            <div class="absolute inset-0 rounded-full border-4 border-slate-800"></div>
+                            <div class="absolute inset-0 rounded-full border-4 border-t-terminal-teal border-r-transparent border-b-transparent border-l-transparent animate-spin"></div>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <i class="fa-solid fa-satellite-dish text-teal-400 text-sm"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-bold text-white mb-1">正在解析 HUD 數據與均線結構...</h3>
+                        <p class="text-xs text-slate-400 font-mono">提取 1D/4H 狀態 · 計算長線阻力/支持距離 · 校準風險觸發位</p>
+                    </div>
+
+                    <!-- Error State -->
+                    <div id="errorState" class="hidden flex-1 flex-col items-center justify-center text-center py-12 px-4">
+                        <div class="w-14 h-14 rounded-full bg-red-950/50 border border-red-800/60 flex items-center justify-center mb-3 text-red-400">
+                            <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-red-300 mb-1">分析過程發生錯誤</h3>
+                        <p id="errorMessage" class="text-xs text-slate-400 max-w-md mb-4"></p>
+                        <button id="retryBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition-colors">
+                            重新嘗試分析
+                        </button>
+                    </div>
+
+                    <!-- Structured Tactical Result Cards -->
+                    <div id="resultContainer" class="hidden flex-1 flex-col gap-3.5 pt-4">
+                        
+                        <!-- Card 1: 格局判斷 -->
+                        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 transition-all hover:border-slate-700">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-2 py-0.5 rounded text-xs font-bold bg-teal-950/80 text-teal-300 border border-teal-700/50">
+                                    (1) 格局判斷
+                                </span>
+                                <span class="text-[11px] text-slate-500 font-mono">1D + 4H REGIME & 200 SMA</span>
+                            </div>
+                            <div id="sec1Content" class="text-sm text-slate-100 leading-relaxed font-medium"></div>
+                        </div>
+
+                        <!-- Card 2: 部署策略 -->
+                        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 transition-all hover:border-slate-700">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-950/80 text-blue-300 border border-blue-700/50">
+                                    (2) 部署策略
+                                </span>
+                                <span class="text-[11px] text-slate-500 font-mono">POSITIONING · HEDGES · PANIC-BUY</span>
+                            </div>
+                            <div id="sec2Content" class="text-sm text-slate-200 leading-relaxed space-y-1.5"></div>
+                        </div>
+
+                        <!-- Card 3: 關鍵觸發位 -->
+                        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 transition-all hover:border-slate-700">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-950/80 text-amber-300 border border-amber-700/50">
+                                    (3) 關鍵觸發位
+                                </span>
+                                <span class="text-[11px] text-slate-500 font-mono">EXACT HUD LEVELS & REVERSAL TRIGGERS</span>
+                            </div>
+                            <div id="sec3Content" class="text-sm text-slate-200 leading-relaxed space-y-1.5"></div>
+                        </div>
+
+                        <!-- Card 4: 失效／風險位 -->
+                        <div class="rounded-xl bg-rose-950/20 border border-rose-900/50 p-4 transition-all hover:border-rose-800/70">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-950 text-rose-300 border border-rose-700/60">
+                                    (4) 失效／風險位
+                                </span>
+                                <span class="text-[11px] text-rose-400/70 font-mono">THESIS INVALIDATION</span>
+                            </div>
+                            <div id="sec4Content" class="text-sm text-rose-100 leading-relaxed font-medium"></div>
+                        </div>
+
+                        <!-- Fallback Raw Output (in case markdown parsing needs backup) -->
+                        <div id="rawFallback" class="hidden rounded-xl bg-slate-950/70 border border-slate-800 p-4 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+        衝浪彈床 Market GPS 戰術分析器 · 數據僅供技術形勢參考，不構成投資要約
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // --- DOM Elements ---
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const emptyPrompt = document.getElementById('emptyPrompt');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const autoAnalyzeToggle = document.getElementById('autoAnalyzeToggle');
+        const imageMeta = document.getElementById('imageMeta');
+
+        const placeholderState = document.getElementById('placeholderState');
+        const loadingState = document.getElementById('loadingState');
+        const errorState = document.getElementById('errorState');
+        const errorMessage = document.getElementById('errorMessage');
+        const retryBtn = document.getElementById('retryBtn');
+        const resultContainer = document.getElementById('resultContainer');
+        const copyBtn = document.getElementById('copyBtn');
+        const statusIndicator = document.getElementById('statusIndicator');
+
+        const sec1Content = document.getElementById('sec1Content');
+        const sec2Content = document.getElementById('sec2Content');
+        const sec3Content = document.getElementById('sec3Content');
+        const sec4Content = document.getElementById('sec4Content');
+        const rawFallback = document.getElementById('rawFallback');
+
+        // --- State ---
+        let currentBase64Data = null;
+        let currentMimeType = 'image/png';
+        let lastRawReport = '';
+
+        // --- Toast Notification Helper (Never use alert()) ---
+        let toastTimeout;
+        function showToast(message, type = 'info') {
+            const toastBox = document.getElementById('toastBox');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMessage.textContent = message;
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+            } else if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-400';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-teal-400';
+            }
+
+            toastBox.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastBox.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+            }, 3200);
+        }
+
+        // --- Status Indicator Helper ---
+        function setSystemStatus(mode) {
+            if (mode === 'analyzing') {
+                statusIndicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> 分析運算中`;
+                statusIndicator.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-950/60 text-amber-300 border border-amber-700/50';
+            } else if (mode === 'done') {
+                statusIndicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-400"></span> 簡報已生成`;
+                statusIndicator.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-teal-950/60 text-teal-300 border border-teal-700/50';
+            } else if (mode === 'error') {
+                statusIndicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> 分析中斷`;
+                statusIndicator.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-rose-950/60 text-rose-300 border border-rose-700/50';
+            } else {
+                statusIndicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 系統就緒`;
+                statusIndicator.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+            }
+        }
+
+        // --- Image Handling (File, Drag & Drop, Paste) ---
+        function processImageFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('請上傳有效的圖片檔案（PNG / JPG / WebP）', 'error');
+                return;
+            }
+
+            currentMimeType = file.type;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                // Extract pure base64 payload
+                currentBase64Data = dataUrl.split(',')[1];
+                
+                // Update UI Preview
+                previewImage.src = dataUrl;
+                emptyPrompt.classList.add('hidden');
+                previewContainer.classList.remove('hidden');
+                clearBtn.classList.remove('hidden');
+                analyzeBtn.disabled = false;
+
+                const sizeKB = Math.round(file.size / 1024);
+                imageMeta.textContent = `${file.type.split('/')[1].toUpperCase()} · ${sizeKB} KB`;
+
+                if (autoAnalyzeToggle.checked) {
+                    runTacticalAnalysis();
+                } else {
+                    showToast('截圖已載入，點擊「開始戰術分析」執行判讀', 'info');
+                }
+            };
+            reader.onerror = () => {
+                showToast('讀取圖片失敗，請重試', 'error');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearWorkspace() {
+            currentBase64Data = null;
+            fileInput.value = '';
+            previewImage.src = '';
+            previewContainer.classList.add('hidden');
+            emptyPrompt.classList.remove('hidden');
+            clearBtn.classList.add('hidden');
+            analyzeBtn.disabled = true;
+            copyBtn.disabled = true;
+            imageMeta.textContent = '';
+            lastRawReport = '';
+
+            // Reset output panel
+            loadingState.classList.add('hidden');
+            errorState.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            placeholderState.classList.remove('hidden');
+            setSystemStatus('ready');
+        }
+
+        // Click to upload
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                processImageFile(e.target.files[0]);
+            }
+        });
+
+        // Drag & Drop events
+        ['dragenter', 'dragover'].forEach(evtName => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('border-terminal-teal', 'bg-teal-950/20');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evtName => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.remove('border-terminal-teal', 'bg-teal-950/20');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer?.files;
+            if (files && files.length > 0) {
+                processImageFile(files[0]);
+            }
+        });
+
+        // Global Ctrl+V / Cmd+V Paste Support
+        window.addEventListener('paste', (e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    if (blob) {
+                        processImageFile(blob);
+                        break;
+                    }
+                }
+            }
+        });
+
+        clearBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clearWorkspace();
+        });
+
+        analyzeBtn.addEventListener('click', () => runTacticalAnalysis());
+        retryBtn.addEventListener('click', () => runTacticalAnalysis());
+
+        // --- Gemini Vision API Engine with Exponential Backoff ---
+        const SYSTEM_INSTRUCTION = `
+[LLM / VISION-AI TACTICAL GPS BRIEF GUIDE — BOTH 1D & 4H SYSTEMS]
+
+1. ROLE & AUDIENCE
+- You are briefing an experienced trader who uses this Market GPS (1D + 4H 24-hour chart) for situational awareness, position management, hedges, and contrarian panic-buy timing—NOT a beginner who needs indicators explained.
+- 24-hour / extended-hours data on the 4H pane is INTENTIONAL. NEVER nag about switching to RTH. Simply note the 4H live/overnight price vs. 1D close if they differ.
+
+2. VISUAL & HUD DECODER (INTERNAL REFERENCE — DO NOT NARRATE TO USER)
+- 10/20 EMA Ribbon: Teal = buyers (10 > 20); Purple = sellers (10 < 20).
+- Dashed Blue Line (1D 50 SMA): Structural Waterline.
+- 3 Rose/Burgundy Lines (150/200/250 SMA, 1D only): Macro Zone (Support from above; Overhead Resistance from below).
+- 5-Cell HUD: [Ticker·TF·GPS] | [State Badge] | [Macro Level & %] | [1D 50 SMA & %] | [1D 200 SMA Slope: 向上 ✓ or 橫/跌 ✕]
+- 1D Badges: 走勢向好 UPTREND | 高位回吐 PULLBACK | 考驗支持 SUPPORT | 失守50線 CAUTION | 反彈受阻 REJECT | 跌穿長線 BREAKDOWN
+- 4H Badges: 4H 走勢向好 | 4H 短線回吐 | 4H 弱勢反彈 | 4H 反彈受阻 | 4H 走勢偏淡
+
+3. LANGUAGE & TERMINOLOGY (MANDATORY DEFAULT)
+- ALWAYS respond in Traditional Chinese (繁體中文) using Hong Kong financial industry standard terminology.
+- Use HK terms: 走勢向好、偏淡、支持、阻力、失守、跌穿、回吐、反彈受阻、部署、減倉、對沖、觀望、分界線.
+- STRICTLY AVOID Mainland/Taiwan terms: 多頭、空頭、支撐、跌破、破位、回調、均線糾結.
+
+4. REQUIRED OUTPUT FORMAT (STRICT, CONCISE, ZERO FLUFF)
+Output ONLY this exact 4-part brief using these exact section headers:
+(1) 格局判斷：1 行總結 1D 與 4H HUD 狀態及 200 線方向（如 4H 隔夜／盤前價與 1D 收市價有異亦簡要並列）。
+(2) 部署策略：2-3 點精簡建議（現時應做與不應做：核心倉位、反彈減倉／對沖位、恐慌撈底態度）。
+(3) 關鍵觸發位：直接引用 HUD 精確價位及距離（%），列明短線（4H）及中線（1D 50 線分界）扭轉格局的條件。
+(4) 失效／風險位：1 行點出哪個價位會打破現時判斷。
+
+- Quote exact prices from the HUD and chart headers—never guess by eye.
+- Do NOT narrate ribbon colors, line styles, or basic definitions unless directly tied to a trigger.
+`;
+
+        async function fetchWithBackoff(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        const errText = await response.text();
+                        throw new Error(`HTTP ${response.status}: ${errText}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function runTacticalAnalysis() {
+            if (!currentBase64Data) {
+                showToast('請先上傳或貼上圖表截圖', 'error');
+                return;
+            }
+
+            // UI State -> Loading
+            placeholderState.classList.add('hidden');
+            errorState.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            loadingState.classList.add('flex');
+            analyzeBtn.disabled = true;
+            copyBtn.disabled = true;
+            setSystemStatus('analyzing');
+
+            const apiKey = ""; // Runtime environment injects key automatically
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                systemInstruction: {
+                    parts: [{ text: SYSTEM_INSTRUCTION }]
+                },
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            { text: "請根據截圖中的衝浪彈床 1D 與 4H Market GPS HUD 數據，輸出嚴格的四段式戰術簡報。" },
+                            {
+                                inlineData: {
+                                    mimeType: currentMimeType,
+                                    data: currentBase64Data
+                                }
+                            }
+                        ]
+                    }
+                ],
+                generationConfig: {
+                    temperature: 0.2
+                }
+            };
+
+            try {
+                const result = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!text) {
+                    throw new Error('模型未能返回有效分析內容，請確認截圖清晰包含 HUD 數據。');
+                }
+
+                lastRawReport = text.trim();
+                renderStructuredReport(lastRawReport);
+
+                loadingState.classList.add('hidden');
+                loadingState.classList.remove('flex');
+                resultContainer.classList.remove('hidden');
+                resultContainer.classList.add('flex');
+                analyzeBtn.disabled = false;
+                copyBtn.disabled = false;
+                setSystemStatus('done');
+                showToast('戰術簡報分析完成', 'success');
+
+            } catch (err) {
+                loadingState.classList.add('hidden');
+                loadingState.classList.remove('flex');
+                errorState.classList.remove('hidden');
+                errorState.classList.add('flex');
+                errorMessage.textContent = err.message || '網絡連線異常或 API 請求超時，請重試。';
+                analyzeBtn.disabled = false;
+                setSystemStatus('error');
+            }
+        }
+
+        // --- Parse & Render 4-Part Brief into Tactical Cards ---
+        function formatRichText(text) {
+            // Bold markdown **text** -> highlighted spans
+            let formatted = text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+                // Highlight dollar prices e.g. $688.57
+                .replace(/(\$[0-9,]+(?:\.[0-9]+)?)/g, '<span class="font-mono text-teal-300 font-semibold">$1</span>')
+                // Highlight percentages e.g. (+5.0%) or -1.27%
+                .replace(/([+-]?[0-9]+(?:\.[0-9]+)?%)/g, '<span class="font-mono text-amber-300">$1</span>');
+
+            // Convert bullet lines (* or -) into clean styled list items
+            const lines = formatted.split('\n').map(l => l.trim()).filter(Boolean);
+            if (lines.length > 1 || lines.some(l => /^[\*\-\•]/.test(l))) {
+                return `<ul class="space-y-1.5 list-none">${lines.map(line => {
+                    const cleanLine = line.replace(/^[\*\-\•]\s*/, '');
+                    return `<li class="flex items-start gap-2"><span class="text-teal-500 mt-1 text-xs">▸</span><span>${cleanLine}</span></li>`;
+                }).join('')}</ul>`;
+            }
+            return `<p>${formatted}</p>`;
+        }
+
+        function renderStructuredReport(rawText) {
+            rawFallback.classList.add('hidden');
+            
+            // Match sections (1) through (4)
+            const s1Match = rawText.match(/(?:\*\*|\()?1(?:\)|\*\*)?\s*格局判斷[：:]\s*([\s\S]*?)(?=(?:\*\*|\()?2(?:\)|\*\*)?\s*部署策略[：:]|$)/i);
+            const s2Match = rawText.match(/(?:\*\*|\()?2(?:\)|\*\*)?\s*部署策略[：:]\s*([\s\S]*?)(?=(?:\*\*|\()?3(?:\)|\*\*)?\s*關鍵觸發位[：:]|$)/i);
+            const s3Match = rawText.match(/(?:\*\*|\()?3(?:\)|\*\*)?\s*關鍵觸發位[：:]\s*([\s\S]*?)(?=(?:\*\*|\()?4(?:\)|\*\*)?\s*失效[／\/]風險位[：:]|$)/i);
+            const s4Match = rawText.match(/(?:\*\*|\()?4(?:\)|\*\*)?\s*失效[／\/]風險位[：:]\s*([\s\S]*?)$/i);
+
+            if (s1Match && s2Match && s3Match && s4Match) {
+                // Show all 4 cards
+                sec1Content.parentElement.classList.remove('hidden');
+                sec2Content.parentElement.classList.remove('hidden');
+                sec3Content.parentElement.classList.remove('hidden');
+                sec4Content.parentElement.classList.remove('hidden');
+
+                sec1Content.innerHTML = formatRichText(s1Match[1].replace(/^\*\*\s*/, '').trim());
+                sec2Content.innerHTML = formatRichText(s2Match[1].replace(/^\*\*\s*/, '').trim());
+                sec3Content.innerHTML = formatRichText(s3Match[1].replace(/^\*\*\s*/, '').trim());
+                sec4Content.innerHTML = formatRichText(s4Match[1].replace(/^\*\*\s*/, '').trim());
+            } else {
+                // Fallback if structure deviates slightly
+                sec1Content.parentElement.classList.add('hidden');
+                sec2Content.parentElement.classList.add('hidden');
+                sec3Content.parentElement.classList.add('hidden');
+                sec4Content.parentElement.classList.add('hidden');
+                rawFallback.classList.remove('hidden');
+                rawFallback.textContent = rawText;
+            }
+        }
+
+        // --- Clipboard Copy Function (iFrame-safe execCommand fallback) ---
+        copyBtn.addEventListener('click', () => {
+            if (!lastRawReport) return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = lastRawReport;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('已複製四段式戰術簡報至剪貼簿', 'success');
+                } else {
+                    showToast('複製失敗，請手動選取文字複製', 'error');
+                }
+            } catch (err) {
+                showToast('複製失敗，請手動選取文字複製', 'error');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        });
+    </script>
+</body>
+</html>
